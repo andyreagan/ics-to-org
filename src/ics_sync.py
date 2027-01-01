@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
+from urllib.request import Request, url2pathname, urlopen
 
 from icalendar import Calendar, Event
 
@@ -168,7 +169,13 @@ def fetch_ics(url: str) -> Calendar:
 
     # Handle local file URLs and paths
     if url.startswith("file://") or not url.startswith(("http://", "https://")):
-        file_path = url.replace("file://", "") if url.startswith("file://") else url
+        file_path = url
+        if url.startswith("file://"):
+            parts = urlsplit(url)
+            if not parts.netloc or parts.netloc.lower() == "localhost":
+                file_path = url2pathname(parts.path)
+            else:
+                file_path = url.removeprefix("file://")
         logger.info(f"Reading local file: {file_path}")
         try:
             with open(file_path, "rb") as f:
