@@ -139,6 +139,8 @@ def parse_ics_event(component: Event, default_timezone: str | None = None) -> Or
             elif hasattr(end, "tzinfo") and end.tzinfo is not None:
                 # Convert timezone-aware to naive datetime
                 end = end.replace(tzinfo=None)
+        elif component.get("DURATION") is not None:
+            end = start + component["DURATION"].dt
 
         # Extract other fields
         location = str(component.get("LOCATION", "")) or None
